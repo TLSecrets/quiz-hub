@@ -40,6 +40,24 @@ const router = createRouter({
       meta: { title: '错题', nav: 'wrong' },
     },
     {
+      path: '/plan',
+      name: 'plan',
+      component: () => import('@/views/ReviewPlanView.vue'),
+      meta: { title: '重练计划', nav: 'plan' },
+    },
+    {
+      path: '/history',
+      name: 'history',
+      component: () => import('@/views/HistoryView.vue'),
+      meta: { title: '做题记录', nav: 'history' },
+    },
+    {
+      path: '/stats',
+      name: 'stats',
+      component: () => import('@/views/StatsView.vue'),
+      meta: { title: '成绩统计', nav: 'stats' },
+    },
+    {
       path: '/search',
       name: 'search',
       component: () => import('@/views/SearchView.vue'),

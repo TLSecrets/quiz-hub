@@ -4,6 +4,7 @@ import { emptyAnswer, gradeQuestion, type GradeResult, type GradeVerdict, type U
 import { prepareOptions, shuffleArray } from '@/lib/shuffle'
 import { useBanksStore } from '@/stores/banks'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useHistoryStore } from '@/stores/history'
 import { useSettingsStore } from '@/stores/settings'
 import { useWrongsStore } from '@/stores/wrongs'
 import type { Question, QuestionOption, QuestionType } from '@/types/question'
@@ -12,7 +13,7 @@ import type { ShowAnswerMode } from '@/types/settings'
 const PROGRESS_KEY = 'rugu-practice-progress'
 const RESULTS_KEY = 'rugu-practice-results'
 
-export type PracticeMode = 'bank' | 'multi' | 'favorites' | 'wrong'
+export type PracticeMode = 'bank' | 'multi' | 'favorites' | 'wrong' | 'custom'
 export type PracticeOrder = 'sequential' | 'random'
 
 export interface PracticeConfig {
@@ -24,6 +25,10 @@ export interface PracticeConfig {
   autoNextEnabled: boolean
   autoNextDelay: number
   showAnswerMode: ShowAnswerMode
+  /** mode=custom 时的题目集合（重练计划用） */
+  customQuestionIds?: string[]
+  /** 自定义练习标题 */
+  customTitle?: string
 }
 
 export interface QuestionSession {
@@ -160,6 +165,7 @@ export const useQuizStore = defineStore('quiz', () => {
   const settings = useSettingsStore()
   const favorites = useFavoritesStore()
   const wrongs = useWrongsStore()
+  const history = useHistoryStore()
 
   const sessionActive = ref(false)
   const config = ref<PracticeConfig | null>(null)
@@ -203,6 +209,17 @@ export const useQuizStore = defineStore('quiz', () => {
   const activeBank = computed(() => {
     if (!sessionActive.value || !config.value) return undefined
     const total = filteredQuestions.value.length
+    if (config.value.mode === 'custom') {
+      return {
+        id: '__custom__',
+        name: config.value.customTitle ?? '专项练习',
+        description: '按计划挑选的题目',
+        source: 'builtin' as const,
+        questionCount: total,
+        createdAt: 0,
+        updatedAt: 0,
+      }
+    }
     if (config.value.mode === 'favorites') {
       return {
         id: '__favorites__',
@@ -286,6 +303,11 @@ export const useQuizStore = defineStore('quiz', () => {
       for (const rec of wrongs.activeItems) {
         const q = banks.getQuestions(rec.bankId).find((item) => item.id === rec.questionId)
         if (q && matchType(q, types)) pool.push(q)
+      }
+    } else if (cfg.mode === 'custom') {
+      for (const id of cfg.customQuestionIds ?? []) {
+        const item = questionMap.value.get(id)
+        if (item && matchType(item, types)) pool.push(item)
       }
     } else {
       const ids = cfg.bankIds.length ? cfg.bankIds : banks.banks.map((b) => b.id)
@@ -449,6 +471,27 @@ export const useQuizStore = defineStore('quiz', () => {
         showAnswerMode: settings.showAnswerMode,
       },
       { reset: true, index },
+    )
+  }
+
+  /** 按指定题目集合开始练习（重练计划 / 单题回看） */
+  function startCustom(questionIds: string[], title?: string) {
+    const ids = [...new Set(questionIds.filter(Boolean))]
+    if (!ids.length) return
+    startWithConfig(
+      {
+        mode: 'custom',
+        bankIds: [],
+        types: [...settings.enabledTypes],
+        order: 'sequential',
+        shuffleOptions: settings.shuffleOptions,
+        autoNextEnabled: settings.autoNextEnabled,
+        autoNextDelay: settings.autoNextDelay,
+        showAnswerMode: settings.showAnswerMode,
+        customQuestionIds: ids,
+        customTitle: title,
+      },
+      { reset: true },
     )
   }
 
@@ -631,6 +674,16 @@ export const useQuizStore = defineStore('quiz', () => {
       answerRevealed: instant,
     })
 
+    void history.record({
+      questionId: q.id,
+      bankId: q.bankId,
+      type: q.type,
+      verdict: result.verdict,
+      mode: 'practice',
+      scope: config.value?.mode,
+      domain: q.domain,
+    })
+
     if (q.type !== 'short' && result.verdict !== 'ungraded') {
       summaryVerdicts.value = { ...summaryVerdicts.value, [q.id]: result.verdict }
       persistResults()
@@ -654,6 +707,15 @@ export const useQuizStore = defineStore('quiz', () => {
     summaryVerdicts.value = { ...summaryVerdicts.value, [q.id]: verdict }
     persistResults()
     rememberWrong(q, verdict)
+    void history.record({
+      questionId: q.id,
+      bankId: q.bankId,
+      type: q.type,
+      verdict,
+      mode: 'practice',
+      scope: config.value?.mode,
+      domain: q.domain,
+    })
   }
 
   function updateRuntimeFlags(patch: Partial<Pick<PracticeConfig, 'autoNextEnabled' | 'showAnswerMode' | 'shuffleOptions'>>) {
@@ -704,6 +766,7 @@ export const useQuizStore = defineStore('quiz', () => {
     startBank,
     startFavorites,
     startWrong,
+    startCustom,
     openQuestion,
     checkResumeOffer,
     resumePending,

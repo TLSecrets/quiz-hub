@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Bank, FavoriteRecord, NoteRecord, Question, WrongRecord } from '@/types/question'
+import type { AnswerLogEntry, Bank, FavoriteRecord, NoteRecord, Question, WrongRecord } from '@/types/question'
 import type { AppSettings } from '@/types/settings'
 
 /** 题库标签目录（可独立增删改，不依赖是否已挂到题库） */
@@ -16,6 +16,7 @@ export class RuguDatabase extends Dexie {
   settings!: EntityTable<AppSettings & { id: string }, 'id'>
   wrongRecords!: EntityTable<WrongRecord, 'questionId'>
   tagCatalog!: EntityTable<TagCatalogEntry, 'name'>
+  answerLog!: EntityTable<AnswerLogEntry, 'id'>
 
   constructor() {
     super('rugu-quiz')
@@ -42,6 +43,16 @@ export class RuguDatabase extends Dexie {
       settings: 'id',
       wrongRecords: 'questionId, bankId, wrongCount, lastWrongAt, removed',
       tagCatalog: 'name, createdAt',
+    })
+    this.version(4).stores({
+      banks: 'id, name, source, updatedAt',
+      questions: 'id, bankId, type, domain',
+      favorites: '++id, questionId, bankId, createdAt',
+      notes: '++id, questionId, bankId, updatedAt',
+      settings: 'id',
+      wrongRecords: 'questionId, bankId, wrongCount, lastWrongAt, removed',
+      tagCatalog: 'name, createdAt',
+      answerLog: '++id, questionId, bankId, ts, verdict, mode',
     })
   }
 }

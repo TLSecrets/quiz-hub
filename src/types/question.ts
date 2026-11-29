@@ -56,6 +56,21 @@ export interface Question {
   }
 }
 
+/** 作答流水（每次判分写一条，用于时间线与统计） */
+export interface AnswerLogEntry {
+  id?: number
+  questionId: string
+  bankId: string
+  type: QuestionType
+  verdict: 'correct' | 'wrong' | 'partial' | 'ungraded'
+  /** practice | exam */
+  mode: 'practice' | 'exam'
+  /** 练习子模式：bank/multi/favorites/wrong/custom */
+  scope?: string
+  domain?: string
+  ts: number
+}
+
 /** 持久错题记录（答错/半对写入；手动移除后再次答错会重新激活） */
 export interface WrongRecord {
   /** 主键：题目 id */

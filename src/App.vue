@@ -6,6 +6,7 @@ import ErrorState from '@/components/common/ErrorState.vue'
 import { bootstrapDatabase } from '@/db/bootstrap'
 import { useBanksStore } from '@/stores/banks'
 import { useFavoritesStore } from '@/stores/favorites'
+import { useHistoryStore } from '@/stores/history'
 import { useNotesStore } from '@/stores/notes'
 import { useSettingsStore } from '@/stores/settings'
 import { useWrongsStore } from '@/stores/wrongs'
@@ -15,6 +16,7 @@ const banks = useBanksStore()
 const favorites = useFavoritesStore()
 const notes = useNotesStore()
 const wrongs = useWrongsStore()
+const history = useHistoryStore()
 
 const booting = ref(true)
 const bootError = ref<string | null>(null)
@@ -30,6 +32,7 @@ async function boot() {
       favorites.refresh(),
       notes.refresh(),
       wrongs.refresh(),
+      history.refresh(),
     ])
   } catch (e) {
     bootError.value = e instanceof Error ? e.message : '初始化失败'

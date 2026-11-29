@@ -4,6 +4,7 @@ import { gradeQuestion, type GradeVerdict, type UserAnswer } from '@/lib/grade'
 import { shuffleArray } from '@/lib/shuffle'
 import { useBanksStore } from '@/stores/banks'
 import { useSettingsStore } from '@/stores/settings'
+import { useHistoryStore } from '@/stores/history'
 import { useWrongsStore } from '@/stores/wrongs'
 import {
   emptyTypeSlots,
@@ -44,6 +45,7 @@ export const useExamStore = defineStore('exam', () => {
   const banks = useBanksStore()
   const settings = useSettingsStore()
   const wrongs = useWrongsStore()
+  const history = useHistoryStore()
 
   const phase = ref<ExamPhase>('compose')
   const typeConfig = ref(emptyTypeSlots())
@@ -338,6 +340,15 @@ export const useExamStore = defineStore('exam', () => {
       if (graded.verdict === 'wrong' || graded.verdict === 'partial') {
         await wrongs.recordFailure(q.id, q.bankId, graded.verdict)
       }
+      void history.record({
+        questionId: q.id,
+        bankId: q.bankId,
+        type: q.type,
+        verdict: graded.verdict,
+        mode: 'exam',
+        scope: 'exam',
+        domain: q.domain,
+      })
     }
     results.value = nextResults
     phase.value = 'result'
@@ -359,6 +370,15 @@ export const useExamStore = defineStore('exam', () => {
     if (verdict === 'wrong' || verdict === 'partial') {
       await wrongs.recordFailure(q.id, q.bankId, verdict)
     }
+    void history.record({
+      questionId: q.id,
+      bankId: q.bankId,
+      type: q.type,
+      verdict,
+      mode: 'exam',
+      scope: 'exam',
+      domain: q.domain,
+    })
     persist()
   }
 
