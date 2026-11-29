@@ -1,0 +1,46 @@
+{
+  "name": "quiz-hub",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "predev": "node scripts/build-banks.mjs",
+    "build:banks": "node scripts/build-banks.mjs",
+    "import:semester": "node scripts/import-semester-banks.mjs",
+    "import:xinli": "node scripts/import-xinli-bank.mjs",
+    "validate:banks": "node scripts/validate-banks.mjs --out docs/bank-report.md",
+    "test:e2e": "node scripts/e2e-smoke.mjs",
+    "gen:templates": "node scripts/generate-templates.mjs",
+    "prebuild": "node scripts/generate-templates.mjs && node scripts/build-banks.mjs",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "canvg": "^4.0.3",
+    "dexie": "^4.4.4",
+    "dompurify": "^3.4.12",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^4.2.1",
+    "katex": "^0.18.1",
+    "mammoth": "^1.12.0",
+    "markdown-it": "^14.3.0",
+    "pinia": "^4.0.2",
+    "vue": "^3.5.39",
+    "vue-router": "^4.6.4",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^24.13.2",
+    "@vitejs/plugin-vue": "^6.0.7",
+    "@vue/tsconfig": "^0.9.1",
+    "jszip": "^3.10.1",
+    "playwright-core": "^1.65.1",
+    "typescript": "~6.0.2",
+    "vite": "^8.1.1",
+    "vue-tsc": "^3.3.5"
+  },
+  "description": "统一刷题站：汇总多个题库仓库 + 大学生心理健康(2026秋)，纯前端、可静态部署"
+}

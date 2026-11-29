@@ -288,12 +288,12 @@ async function main() {
 
   fs.writeFileSync(path.join(templatesDir, '字段说明.md'), readme, 'utf8')
 
-  writeCsv(path.join(examplesDir, '构建示例.csv'), sampleRows)
+  writeCsv(path.join(examplesDir, '构建示例-CSV.csv'), sampleRows)
   fs.writeFileSync(
-    path.join(examplesDir, '构建示例.json'),
+    path.join(examplesDir, '构建示例-JSON.json'),
     JSON.stringify(
       {
-        name: '构建示例题库',
+        name: '构建示例题库（JSON）',
         description: '放在 banks/examples，执行 npm run build:banks 后进入站点',
         questions: sampleRows,
       },
