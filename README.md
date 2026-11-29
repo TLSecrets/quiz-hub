@@ -98,6 +98,7 @@ quiz-hub/
 - 各仓库如何迁入、如何对账：[docs/migration.md](docs/migration.md)
 - 仓库盘点（含跳过的私有仓库）：[docs/repos-inventory.md](docs/repos-inventory.md)
 - 数据体检报告：[docs/bank-report.md](docs/bank-report.md)
+- 10 个刷题项目拆解与通用设计要点：[docs/projects-comparison.md](docs/projects-comparison.md)
 
 ## 相较基座（rugu-quiz）的改动
 
@@ -110,6 +111,10 @@ quiz-hub/
 | 修复 | 两个示例题库生成同名 id，导致 manifest 覆盖 |
 | 依赖 | 补 `canvg`（jspdf 的可选依赖，Vite 8/rolldown 构建时会报解析失败）；测试补 `playwright-core` |
 | 不改 | 页面、组件、状态管理、判分逻辑、导入导出格式保持基座行为 |
+
+## 站名与品牌
+
+站点标题与页头沿用基座的「如故题库」。如需改名，集中在 `index.html`（title/meta）、`src/components/layout/AppHeader.vue`、`src/components/layout/SideNav.vue`、`src/components/layout/AppShell.vue`、`src/views/HomeView.vue`、`src/router/index.ts` 修改；注意 `scripts/e2e-smoke.mjs` 的首条断言会校验首页标题。
 
 ## 部署（GitHub Pages）
 
