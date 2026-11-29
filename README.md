@@ -25,6 +25,7 @@
 - **模拟考试（不限时）**：按题库 + 题型组卷、空白试卷 PDF、交卷评分、简答自评、错题入库
 - 题库：Excel / Word / CSV / JSON 导入导出（选项 A–H，题型可空自动推断）；可编辑名称/简介/标签；`banks/` 构建期自动收录
 - 学习：搜索、收藏、笔记、**持久错题本**（专项训练 / 筛选移出 / PDF）
+- 复盘：**做题记录时间线**（按天分组、按题库/结果筛选）、**成绩统计**（正确率、连续天数、14 天趋势图、题库与题型维度）、**重练计划**（按答错次数排 1/2/4/7/15/30 天间隔，到期提醒）
 - 排版：Markdown + KaTeX 公式；PDF 导出（当前题 / 错题 / 整库）
 - 可选：AI 辅助导入（OpenAI 兼容，默认 DeepSeek，Key 只存在浏览器）
 
@@ -118,12 +119,26 @@ quiz-hub/
 
 ## 部署（GitHub Pages）
 
-1. 推送代码到 GitHub（默认分支 `main`）
-2. 仓库 Settings → Pages → Source 选 **GitHub Actions**
-3. 推送或手动运行 workflow：**Deploy to GitHub Pages**
-4. 等 Actions 成功后打开 Pages 地址
+线上地址：**https://tlsecrets.github.io/quiz-hub/**（公开仓库 [TLSecrets/quiz-hub](https://github.com/TLSecrets/quiz-hub)）
 
-`vite.config.ts` 默认 `base: './'` + Hash 路由，多数 project site（`https://<user>.github.io/<repo>/`）可直接用。资源 404 时在仓库 Actions Variables 加 `VITE_BASE=/<仓库名>/`。
+发布方式：把 `dist/` 推到 `gh-pages` 分支，仓库 Pages 的来源设为该分支。本站是纯静态产物，不需要 Actions 构建，也不依赖服务器。
+
+```bash
+# 1) 本地构建（题库会在 prebuild 阶段重新生成）
+npm run build
+
+# 2) 发布到 gh-pages（GH_TOKEN 需要有该仓库的 Contents 写权限）
+GH_TOKEN=ghp_xxx npm run deploy
+
+# 或者一步到位：构建 + 发布
+GH_TOKEN=ghp_xxx npm run deploy:build
+```
+
+`scripts/deploy-pages.mjs` 只提交构建产物（并补一个 `.nojekyll`），主分支历史不受影响；仓库名或分支名不同时用 `GH_REPO` / `GH_PAGES_BRANCH` 覆盖。需要走代理时先设置 `http_proxy` / `https_proxy`。
+
+首次开启 Pages：仓库 Settings → Pages → Build and deployment → Source 选 **Deploy from a branch**，分支选 `gh-pages` / 根目录；也可以直接调 `POST /repos/<owner>/<repo>/pages`。
+
+`vite.config.ts` 用 `base: './'` + Hash 路由，project site（`https://<user>.github.io/<repo>/`）开箱可用；若改用自定义域名或子路径，在 Pages 变量里加 `VITE_BASE=/<仓库名>/` 后重新构建。
 
 ## 常见问题
 

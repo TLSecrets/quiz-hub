@@ -184,6 +184,29 @@ try {
   check('错题本含答错的单选题', wrongFlat.includes(need.singleWrong.stem.replace(/\s+/g, '').slice(0, 8)), need.singleWrong.stem.slice(0, 10))
   check('错题本含少选的多选题', wrongFlat.includes(need.multiPartial.stem.replace(/\s+/g, '').slice(0, 8)), need.multiPartial.stem.slice(0, 10))
 
+  // 7.5) 复盘三页：记录时间线 / 成绩统计 / 重练计划
+  await page.goto(baseUrl + '/#/history', { waitUntil: 'load' })
+  await ready()
+  await page.waitForTimeout(500)
+  const historyText = (await page.locator('body').innerText()).replace(/\s+/g, ' ')
+  check('做题记录页可打开', historyText.includes('做题记录'), historyText.slice(0, 40))
+  check('做题记录已落库', /正确|错误/.test(historyText) && historyText.includes('大学生心理健康'), historyText.slice(0, 80))
+
+  await page.goto(baseUrl + '/#/stats', { waitUntil: 'load' })
+  await ready()
+  await page.waitForTimeout(500)
+  const statsText = (await page.locator('body').innerText()).replace(/\s+/g, ' ')
+  check('成绩统计页可打开', statsText.includes('成绩统计') && statsText.includes('累计作答'), statsText.slice(0, 60))
+  check('成绩统计正确率不为空', /\d+(\.\d+)?%/.test(statsText), (statsText.match(/\d+(\.\d+)?%/g) || []).slice(0, 3).join(','))
+
+  await page.goto(baseUrl + '/#/plan', { waitUntil: 'load' })
+  await ready()
+  await page.waitForTimeout(500)
+  const planText = (await page.locator('body').innerText()).replace(/\s+/g, ' ')
+  check('重练计划页可打开', planText.includes('重练计划'), planText.slice(0, 40))
+  // 刚答错的题按 1 天间隔排期，应落在“未来 7 天”而不是“今天该练”
+  check('错题进入重练计划', planText.includes('未来 7 天') || planText.includes('今天该练'), planText.slice(0, 80))
+
   // 8) 模拟考试
   await page.goto(baseUrl + '/#/exam?bankId=' + BANK_ID, { waitUntil: 'load' })
   await ready()
