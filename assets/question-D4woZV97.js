@@ -1,0 +1,1 @@
+var e={single:`单选`,multiple:`多选`,judge:`判断`,blank:`填空`,short:`简答`},t=[`single`,`multiple`,`judge`,`blank`,`short`];export{e as n,t};
