@@ -170,9 +170,23 @@ function clearAutoNext() {
   }
 }
 
-function scheduleAutoNext() {
+/** 当前题的判分结果：简答题取自评，其余取系统判分 */
+function currentVerdict(): 'correct' | 'wrong' | 'partial' | 'ungraded' | null {
+  const s = session.value
+  if (!s) return null
+  if (s.selfVerdict) return s.selfVerdict
+  return s.result?.verdict ?? null
+}
+
+/**
+ * 自动下一题只在「开关开启 且 本题判定为正确」时触发。
+ * 作答错误 / 半对 / 未判分（填空、简答未自评）一律停留在当前题，
+ * 让用户看完解析再手动翻页。
+ */
+function scheduleAutoNext(verdict: 'correct' | 'wrong' | 'partial' | 'ungraded' | null) {
   clearAutoNext()
   if (!quiz.config?.autoNextEnabled) return
+  if (verdict !== 'correct') return
   if (!canNext.value) return
   const delaySec = Math.min(30, Math.max(0, quiz.config.autoNextDelay ?? 0))
   autoNextTimer = setTimeout(() => {
@@ -187,12 +201,12 @@ function onSubmit() {
   if (!q) return
   // 简答需自评后再自动下一题
   if (q.type === 'short') return
-  scheduleAutoNext()
+  scheduleAutoNext(currentVerdict())
 }
 
 function onSelfGrade(verdict: 'correct' | 'wrong' | 'partial') {
   quiz.selfGrade(verdict)
-  scheduleAutoNext()
+  scheduleAutoNext(verdict)
 }
 
 watch(
@@ -287,7 +301,7 @@ function onRestartConfirm() {
               })
             "
           />
-          <span>自动下一题</span>
+          <span title="仅答对时自动进入下一题；答错会停留在本题">自动下一题（仅答对）</span>
         </label>
         <label class="toggle">
           <span>答案</span>

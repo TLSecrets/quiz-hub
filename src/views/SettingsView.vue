@@ -191,7 +191,7 @@ async function onClearAll() {
       </label>
       <label class="toggle">
         <input v-model="settings.autoNextEnabled" type="checkbox" />
-        <span>默认答题后自动下一题</span>
+        <span>默认答对后自动下一题（答错停留）</span>
       </label>
       <label class="field">
         <span>自动下一题延迟（秒，0 = 立即）</span>

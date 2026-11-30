@@ -247,7 +247,7 @@ function onStart() {
       </label>
       <label class="check">
         <input v-model="form.autoNextEnabled" type="checkbox" />
-        <span>答题后自动下一题</span>
+        <span>答对后自动下一题（答错停留）</span>
       </label>
       <label v-if="form.autoNextEnabled" class="field-inline">
         <span>延迟</span>
